@@ -1,9 +1,18 @@
 sudo: false
 arch:
  - amd64
- - ppc64le
 language: node_js
 node_js:
   - "10"
   - "12"
   - "14"
+  - "24"
+script:
+  - |
+    case "${TRAVIS_NODE_VERSION}" in
+      10|12|14)
+        node_modules/.bin/tape $(ls test/*.js | grep -v '^test/redos.js$') &&
+        echo "SKIPPED test/redos.js on Node ${TRAVIS_NODE_VERSION}: ES-module test using node:test, which Node ${TRAVIS_NODE_VERSION} cannot load (runs on the Node 24 leg)" ;;
+      *)
+        npm test ;;
+    esac
